@@ -26,6 +26,8 @@ makepkg -si
 
 update-mirrors {-S or --sync	} [number of mirrors]
 
+update-mirrors {-S or --sync	} [number of mirrors] -C [country names or acronyms]
+
 update-mirrors {-L or --list	}
 
 update-mirrors {-h or --help	}
