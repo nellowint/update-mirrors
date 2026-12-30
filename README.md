@@ -13,28 +13,42 @@ A simple command line (CLI) tool designed to simplify updating mirrors of Arch L
 
 ### From AUR
 ```bash
-aurup -S update-mirrors
+yay -S update-mirrors
 ```
 ### From Git
-```
+```bash
 git clone https://github.com/nellowint/update-mirrors.git
 cd update-mirrors
 makepkg -si
 ```
 
-## Features
+## Usage
 
-update-mirrors {-S or --sync	} [number of mirrors]
+```text
+update-mirrors {-S --sync   } [number of mirrors]
+update-mirrors {-S --sync   } [number of mirrors] -C [country names or acronyms]
+update-mirrors {-L --list   }
+update-mirrors {-R --restore}
+update-mirrors {-h --help   }
+update-mirrors {-V --version}
+```
 
-update-mirrors {-S or --sync	} [number of mirrors] -C [country names or acronyms]
+- `-S/--sync [n]` downloads the top `n` mirrors by score from <https://archlinux.org/mirrorlist/> and installs the list in `/etc/pacman.d/mirrorlist`.
+- `-C` filters by country using names (e.g. `Brazil`, `United States`) or two-letter codes (e.g. `BR`, `US`). Multiple countries are allowed: `update-mirrors -S 5 -C Brazil Germany`.
+- `-L/--list` prints the current `/etc/pacman.d/mirrorlist`.
+- `-R/--restore` restores the backup made before the first sync (`~/.update-mirrors/mirrorlist.backup`).
+- `-h/--help` and `-V/--version` show help and version.
 
-update-mirrors {-L or --list	}
+The generated list and backup are stored in `~/.update-mirrors/`. Shell completion for options and country names is installed with the package.
 
-update-mirrors {-h or --help	}
+## Dependencies
 
-update-mirrors {-R or --restore	}
+Runtime dependencies:
 
-update-mirrors {-V or --version	}
+* [bash-completion](https://archlinux.org/packages/?name=bash-completion)
+* [curl](https://archlinux.org/packages/?name=curl)
+
+Build from Git additionally requires `base-devel` and [git](https://archlinux.org/packages/?name=git).
 
 ## Contributing
 ✨ Contributions are welcome! Please:
@@ -44,12 +58,6 @@ update-mirrors {-V or --version	}
 3) Commit your changes (git commit -am 'Add some feature')
 4) Push to the branch (git push origin feature/your-feature)
 5) Open a Pull Request
-
-## Dependencies
-
-* [bash-completion](https://archlinux.org/packages/?name=bash-completion)
-* [curl](https://archlinux.org/packages/?name=curl)
-* [git](https://archlinux.org/packages/?name=git)
 
 ## License
 This project is licensed under the GNU GENERAL PUBLIC LICENSE - see the LICENSE file for details.
