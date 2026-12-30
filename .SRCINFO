@@ -1,6 +1,6 @@
 pkgbase = update-mirrors
 	pkgdesc = CLI to update the Arch Linux mirrorlist
-	pkgver = 1.27
+	pkgver = 1.28
 	pkgrel = 1
 	url = https://github.com/nellowint/update-mirrors
 	arch = any
@@ -8,7 +8,7 @@ pkgbase = update-mirrors
 	makedepends = git
 	depends = bash-completion
 	depends = curl
-	source = git+https://github.com/nellowint/update-mirrors.git#tag=v1.27
+	source = git+https://github.com/nellowint/update-mirrors.git#tag=v1.28
 	sha256sums = SKIP
 
 pkgname = update-mirrors

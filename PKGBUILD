@@ -1,7 +1,7 @@
 # Maintainer: Wellinton Vieira <wellintonvieira.office@gmail.com>
 
 pkgname="update-mirrors"
-pkgver="1.27"
+pkgver="1.28"
 pkgrel=1
 pkgdesc="CLI to update the Arch Linux mirrorlist"
 arch=("any")
