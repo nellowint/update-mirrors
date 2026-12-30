@@ -2,6 +2,8 @@
 # Maintainer: Wellinton Vieira <wellintonvieira.office@gmail.com>
 # A simple command line (CLI) tool designed to simplify updating mirrors of Arch Linux-based systems.
 
+set -o pipefail
+
 option="$1"
 limit_mirrors="$2"
 filter_country="$3"
@@ -32,11 +34,19 @@ declare -A country_codes=(
 	[united kingdom]=GB [united states]=US [uzbekistan]=UZ [vietnam]=VN
 )
 
-GREEN=$(tput setaf 2)
-PINK=$(tput setaf 5)
-BLUE=$(tput setaf 6)
-BOLD=$(tput bold)
-RESET=$(tput sgr0)
+GREEN=""
+PINK=""
+BLUE=""
+BOLD=""
+RESET=""
+
+if [[ -t 1 && -n ${TERM:-} && $TERM != "dumb" ]] && command -v tput >/dev/null 2>&1; then
+	GREEN=$(tput setaf 2)
+	PINK=$(tput setaf 5)
+	BLUE=$(tput setaf 6)
+	BOLD=$(tput bold)
+	RESET=$(tput sgr0)
+fi
 
 function print_manual {
 	echo "use:	$pkgname <operation>"
@@ -57,19 +67,28 @@ function print_version {
 }
 
 function print_error {
-	echo "invalid option, consult manual with command $pkgname --help"
+	echo "invalid option, consult manual with command $pkgname --help" >&2
+	return 1
 }
 
 function print_error_number {
-	echo "invalid number of mirrors, consult manual with command $pkgname --help"
+	echo "invalid number of mirrors, consult manual with command $pkgname --help" >&2
+	return 1
 }
 
 function print_error_connection {
-	echo "no internet connection!"
+	echo "no internet connection!" >&2
+	return 1
 }
 
 function print_error_country {
-	echo "unknown country: $1, consult manual with command $pkgname --help"
+	echo "unknown country: $1, consult manual with command $pkgname --help" >&2
+	return 1
+}
+
+function print_error_filter {
+	echo "failed to fetch mirrors, check your connection or the country filter" >&2
+	return 1
 }
 
 function country_to_code {
@@ -82,12 +101,12 @@ function country_to_code {
 }
 
 function print_mirrors {
-	echo "$(cat /etc/pacman.d/mirrorlist)"
+	cat /etc/pacman.d/mirrorlist
 }
 
 function check_connection {
 	local status_code
-	status_code=$( curl -s -o /dev/null -w "%{http_code}" -L -I "$base_url" )
+	status_code=$( curl -fsSL -o /dev/null -w "%{http_code}" --connect-timeout 10 --max-time 30 "$base_url" ) || return 1
 	[[ "$status_code" == "200" ]]
 }
 
@@ -96,17 +115,26 @@ function update_mirrors {
 		print_error_number
 		return 1
 	fi
+	if [[ -n $filter_country && $filter_country != "-C" ]]; then
+		print_error
+		return 1
+	fi
+	if [[ $filter_country == "-C" && ${#country_args[@]} -eq 0 ]]; then
+		echo "no country specified, consult manual with command $pkgname --help" >&2
+		return 1
+	fi
 	if ! check_connection; then
 		print_error_connection
 		return 1
 	fi
 	mkdir -p "$directory"
 	echo "$BOLD$BLUE::$RESET$BOLD updating mirror list, please wait..."$RESET
-	local date_update=$( date +'Mirrorlist updated %d/%m/%Y %H:%M:%S' )
+	local date_update
+	date_update=$( date +'Mirrorlist updated %d/%m/%Y %H:%M:%S' )
 	local country_option="country=all&protocol"
 	local country code
 
-	if [[ $filter_country == "-C" && ${#country_args[@]} -gt 0 ]]; then
+	if [[ $filter_country == "-C" ]]; then
 		country_option=""
 		for country in "${country_args[@]}"; do
 			code=$( country_to_code "$country" )
@@ -120,17 +148,35 @@ function update_mirrors {
 	fi
 
 	local url="$base_url/mirrorlist/?$country_option=https&ip_version=4&use_mirror_status=on"
-	curl -s "$url" | sed 's/#Server/Server/' | grep "Server" | head -n "$limit_mirrors" > "$mirrorlist_file"
+	local raw_file
+	raw_file=$( mktemp ) || return 1
+	if ! curl -fsS --connect-timeout 10 --max-time 60 -o "$raw_file" "$url"; then
+		rm -f "$raw_file"
+		print_error_connection
+		return 1
+	fi
+
+	sed 's/#Server/Server/' "$raw_file" | grep "^Server" | head -n "$((10#$limit_mirrors))" > "$mirrorlist_file"
+	rm -f "$raw_file"
+	if [[ ! -s "$mirrorlist_file" ]]; then
+		rm -f "$mirrorlist_file"
+		print_error_filter
+		return 1
+	fi
 	sed -i "1i ##\n## Arch Linux repository mirrorlist\n## Filtered by mirror score from mirror status page\n## Generated on $date_update\n##\n" "$mirrorlist_file"
-	sudo cp /etc/pacman.d/mirrorlist "$mirrorlist_backup"
-	sudo mv "$mirrorlist_file" /etc/pacman.d/mirrorlist
+
+	if [[ ! -f "$mirrorlist_backup" ]]; then
+		cp -p /etc/pacman.d/mirrorlist "$mirrorlist_backup"
+	fi
+	sudo install -m 644 -o root -g root "$mirrorlist_file" /etc/pacman.d/mirrorlist
+	rm -f "$mirrorlist_file"
 	sudo rm -f /etc/pacman.d/mirrorlist.pacnew
 	echo "$BOLD$BLUE::$RESET$BOLD mirrorlist updated successfully!"$RESET
 }
 
 function verify_limit_mirrors {
 	local regex='^[0-9]+$'
-	if [[ $limit_mirrors =~ $regex && $limit_mirrors -gt 0 ]]; then
+	if [[ $limit_mirrors =~ $regex ]] && (( 10#$limit_mirrors > 0 )); then
 		return 0
 	fi
 	return 1
@@ -138,10 +184,12 @@ function verify_limit_mirrors {
 
 function restore_mirrors {
 	if [[ -f "$mirrorlist_backup" ]]; then
-		sudo mv "$mirrorlist_backup" /etc/pacman.d/mirrorlist
+		sudo install -m 644 -o root -g root "$mirrorlist_backup" /etc/pacman.d/mirrorlist
+		rm -f "$mirrorlist_backup"
 		echo "$BOLD$BLUE::$RESET$BOLD mirrorlist restored successfully!"$RESET
 	else
-		echo "no backup found, run $pkgname --sync first"
+		echo "no backup found, run $pkgname --sync first" >&2
+		return 1
 	fi
 }
 
