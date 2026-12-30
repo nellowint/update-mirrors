@@ -9,6 +9,6 @@ pkgbase = update-mirrors
 	depends = bash-completion
 	depends = curl
 	source = git+https://github.com/nellowint/update-mirrors.git#tag=v1.28
-	sha256sums = SKIP
+	sha256sums = 433e3e4fdf8c59e05dbc15082decee1b1e81e214a1c1218c8e1e4369a97df3a8
 
 pkgname = update-mirrors
