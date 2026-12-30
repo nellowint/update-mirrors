@@ -90,7 +90,7 @@ Vietnam"
 			for ((i=1; i<COMP_CWORD; i++)); do
 				if [[ "${COMP_WORDS[i]}" == "-C" ]]; then
 					compopt -o nosort 2>/dev/null
-					mapfile -t COMPREPLY < <( grep -i -- "^${cur}" <<< "$countries" )
+					mapfile -t COMPREPLY < <( grep -i -- "^$( printf '%s' "$cur" | sed 's/[][\.^$*+?(){}|]/\\&/g' )" <<< "$countries" )
 					return 0
 				fi
 			done
