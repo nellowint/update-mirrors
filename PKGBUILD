@@ -10,7 +10,7 @@ license=("MIT")
 depends=("bash-completion" "curl")
 makedepends=("git")
 source=("git+https://github.com/nellowint/update-mirrors.git#tag=v$pkgver")
-sha256sums=('433e3e4fdf8c59e05dbc15082decee1b1e81e214a1c1218c8e1e4369a97df3a8')
+sha256sums=('b78d139c5cb7b0ef649ea61dd8392172300936bc7220dac43ea78f169395b9ae')
 
 package() {
 	cd "$pkgname"
