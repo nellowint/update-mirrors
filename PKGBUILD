@@ -6,7 +6,7 @@ pkgrel=1
 pkgdesc="CLI to update the Arch Linux mirrorlist"
 arch=("any")
 url="https://github.com/nellowint/update-mirrors"
-license=("GPL-3.0-or-later")
+license=("MIT")
 depends=("bash-completion" "curl")
 makedepends=("git")
 source=("git+https://github.com/nellowint/update-mirrors.git#tag=v$pkgver")

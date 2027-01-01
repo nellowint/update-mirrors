@@ -2,7 +2,7 @@
 
 [![AUR](https://img.shields.io/aur/version/update-mirrors)](https://aur.archlinux.org/packages/update-mirrors)
 [![AUR votes](https://img.shields.io/aur/votes/update-mirrors)](https://aur.archlinux.org/packages/update-mirrors)
-[![License: GPL v3](https://img.shields.io/badge/license-GPL%20v3-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Arch%20Linux%20%26%20derivatives-lightgrey.svg)]()
 
 ##
@@ -60,4 +60,4 @@ Build from Git additionally requires `base-devel` and [git](https://archlinux.or
 5) Open a Pull Request
 
 ## License
-This project is licensed under the GNU GENERAL PUBLIC LICENSE - see the LICENSE file for details.
+This project is licensed under the MIT License - see the LICENSE file for details.
