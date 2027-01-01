@@ -61,7 +61,7 @@ function print_manual {
 
 function print_version {
 	echo "$BOLD$PINK$pkgname $RESET$BOLD$GREEN$pkgver$RESET"
-	echo "2019-$( date +"%Y" ) VWTeam Developers"
+	echo "2019-$( date +"%Y" ) VWTech Dev"
 	echo "this is free software: you are free to change and redistribute it."
 	echo "learn more at https://github.com/$author/$pkgname "
 }
